@@ -76,3 +76,18 @@ export const AdminCreateSchema = z.object({
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Los passwords no coinciden', path: ['confirmPassword'] })
     }
 })
+
+// Penalty schema
+export const PenaltySchema = z.object({
+    userId: z.coerce.number().int().min(1, { message: 'Usuario requerido' }),
+    reason: z.string().trim().min(5, { message: 'La razón debe tener al menos 5 caracteres' }),
+    mode: z.enum(['DAYS', 'UNLIMITED']),
+    days: z.coerce.number().int().min(1).max(7).optional()
+}).superRefine((data, ctx) => {
+    if (data.mode === 'DAYS' && (data.days == null)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Selecciona días (1-7)', path: ['days'] })
+    }
+    if (data.mode === 'UNLIMITED' && data.days != null) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'No se deben especificar días para ilimitado', path: ['days'] })
+    }
+})

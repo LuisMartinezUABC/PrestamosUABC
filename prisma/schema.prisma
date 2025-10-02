@@ -21,6 +21,7 @@ model User {
   orders    Order[]
   penalties Penalty[]
   returnsReceived Order[] @relation("ReturnReceiver")
+  penaltiesImposed Penalty[] @relation("PenaltyAdmin")
 }
 
 model Category {
@@ -74,8 +75,19 @@ model Penalty {
   id        Int      @id @default(autoincrement())
   userId    Int
   user      User     @relation(fields: [userId], references: [id])
-  amount    Float
+  amount    Float @default(0)
   reason    String
+  // Número de días de penalización (1-7). Null si es ilimitada
+  durationDays Int?
+  // Indica si la penalización es ilimitada
+  unlimited Boolean @default(false)
+  // Fecha de expiración calculada (null si ilimitada)
+  expiresAt DateTime?
+  // Quién impuso la penalización
+  adminId Int?
+  admin   User? @relation("PenaltyAdmin", fields: [adminId], references: [id])
+  // Fecha de revocación manual
+  revokedAt DateTime?
   createdAt DateTime @default(now())
 }
 

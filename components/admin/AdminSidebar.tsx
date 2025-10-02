@@ -14,6 +14,7 @@ const Icon = ({ name, className = 'w-4 h-4' }: { name: string; className?: strin
         case 'approvals': return <svg className={common} fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
         case 'bitacora': return <svg className={common} fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 4h9l5 5v11a1 1 0 01-1 1H5a1 1 0 01-1-1V5c0-.552.448-1 1-1z"/><path strokeLinecap="round" strokeLinejoin="round" d="M14 4v6h6"/></svg>
         case 'home': return <svg className={common} fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 11l9-8 9 8"/><path strokeLinecap="round" strokeLinejoin="round" d="M5 10v10h14V10"/></svg>
+        case 'penalties': return <svg className={common} fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 2l12 12M7 13l3 3L4 22l-2-2 6-6zM14 6l4 4"/><path strokeLinecap="round" strokeLinejoin="round" d="M16 16h6v6h-6z"/></svg>
         default: return <span className={common}>•</span>
     }
 }
@@ -26,6 +27,7 @@ const adminNavigation = [
     { url: '/admin/users', text: 'Usuarios', blank: false, icon: 'users' },
     { url: '/admin/approvals', text: 'Aprobaciones', blank: false, icon: 'approvals' },
     { url: '/admin/bitacora', text: 'Bitácora', blank: false, icon: 'bitacora' },
+    { url: '/admin/penalties', text: 'Penalizaciones', blank: false, icon: 'penalties' },
     { url: '/home', text: 'Home', blank: true, icon: 'home' },
 ]
 

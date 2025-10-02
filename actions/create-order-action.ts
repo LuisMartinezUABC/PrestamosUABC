@@ -4,6 +4,7 @@ import { prisma } from "@/src/lib/prisma"
 import { StatusOrder } from "@prisma/client"
 import { OrderSchema } from "@/src/schema"
 import { getSession } from "@/src/lib/auth"
+import { hasActivePenalties } from './create-penalty-action'
 
 export const handleCreateOrder = async (data: unknown) => {
 
@@ -22,6 +23,10 @@ export const handleCreateOrder = async (data: unknown) => {
     }
 
     try {
+        // Block if user has active penalties
+        if (await hasActivePenalties(resolvedUserId)) {
+            return { errors: [{ message: 'No puedes crear un préstamo mientras tengas una penalización activa.' }] }
+        }
         const payloadItems = result.data.order.map(p => ({ productId: Number(p.id), quantity: p.quantity }))
 
         await prisma.$transaction(async (tx) => {

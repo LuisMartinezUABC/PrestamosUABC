@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Logo from './Logo'
 import LogoutButton from '@/components/auth/LogoutButton'
 import Link from 'next/link'
@@ -17,6 +17,24 @@ const Header = ({ session }: { session: Session }) => {
 
   const initials = session?.name?.split(' ').map(s => s[0]).slice(0,2).join('') ?? ''
   const roleLabel = formatRole(session?.role)
+
+  const [penalty, setPenalty] = useState<any>(null)
+  useEffect(() => {
+    if (!session) { setPenalty(null); return }
+    let ignore = false
+    fetch('/api/penalties/active')
+      .then(r => r.json())
+      .then(d => {
+        if (ignore) return
+        if (d && d.id && !d.revokedAt) {
+          setPenalty(d)
+        } else {
+          setPenalty(null)
+        }
+      })
+      .catch(() => { if(!ignore) setPenalty(null) })
+    return () => { ignore = true }
+  }, [session])
 
   return (
     <header className="bg-white w-full border-b border-gray-200 shadow-sm">
@@ -40,6 +58,11 @@ const Header = ({ session }: { session: Session }) => {
                 <div className="hidden sm:flex flex-col text-right mr-2">
                   <span className="text-sm font-medium text-slate-800">{session.name}</span>
                   <span className="text-xs text-slate-500">{roleLabel}</span>
+                  {penalty && (
+                    <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-200" title={penalty.reason}>
+                      Penalizado{penalty.unlimited ? '' : penalty.expiresAt ? ` hasta ${new Date(penalty.expiresAt).toLocaleDateString()}` : ''}
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="h-9 w-9 rounded-full bg-amber-400 text-white flex items-center justify-center font-semibold">{initials}</div>

@@ -1,21 +1,40 @@
 
 import CategoryCard from '@/components/ui/CategoryCard'
 import CategoryCarousel from '@/components/ui/CategoryCarousel'
-import { prisma } from '@/src/lib/prisma'
 import Link from 'next/link'
 import { getSession } from '@/src/lib/auth'
+import { prisma } from '@/src/lib/prisma'
 
 const getCategories = async () => prisma.category.findMany({ orderBy: { name: 'asc' } })
 
 const page = async () => {
   const categories = await getCategories()
   const session = await getSession()
+  let activePenalty: any = null
+  if (session) {
+    activePenalty = await prisma.penalty.findFirst({
+      where: {
+        userId: session.id,
+        revokedAt: null as any,
+        OR: [
+          { unlimited: true },
+          { expiresAt: { gt: new Date() } }
+        ]
+      } as any, orderBy: { createdAt: 'desc' }
+    })
+  }
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-white to-slate-50">
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div className="space-y-6">
+            {activePenalty && (
+              <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-800 text-sm shadow-sm">
+                <p className="font-medium">Tienes una penalización activa</p>
+                <p className="text-xs mt-1 line-clamp-2">{activePenalty.reason}{activePenalty.unlimited ? ' (Ilimitada)' : activePenalty.expiresAt ? ` · Expira: ${new Date(activePenalty.expiresAt).toLocaleDateString()}` : ''}</p>
+              </div>
+            )}
             {!session ? (
               <>
                 <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight">Préstamos sin papeles en LSC — Rápido y sencillo</h1>

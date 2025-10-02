@@ -83,6 +83,47 @@ Sigue estos pasos para ejecutar el proyecto localmente:
     ```
 5. Abre la aplicación en tu navegador en http://localhost:3000.
 
+## Nueva sección: Penalizaciones
+
+Se añadió una ruta de administración en ` /admin/penalties ` que permite:
+
+- Buscar usuarios por nombre, apellido, correo o matrícula
+- Ver su último préstamo
+- Aplicar una penalización temporal (1-7 días) o ilimitada
+- Visualizar penalizaciones activas (no expiradas o ilimitadas)
+ - Revocar penalizaciones (levantar)
+ - Historial paginado con filtros (activos / expirados / todos)
+ - Badge e indicador en header si el usuario está penalizado
+ - Bloqueo de creación de préstamos cuando hay penalización activa
+ - Registro de quién impuso (adminId) y posible revocación (revokedAt)
+
+### Esquema de datos
+
+Se extendió el modelo `Penalty` con los campos:
+
+```
+durationDays Int?      // número de días (1-7) si aplica
+unlimited    Boolean   // true si es indefinida
+expiresAt    DateTime? // fecha de expiración calculada
+adminId      Int?       // admin que impone
+revokedAt    DateTime?  // si se levanta
+```
+
+Si la migración fallara por permisos en la base (ej. Render sin SUPERUSER), ejecutar localmente y luego desplegar la migración, o crear manualmente las columnas:
+
+```sql
+ALTER TABLE "Penalty" ADD COLUMN "durationDays" INTEGER;
+ALTER TABLE "Penalty" ADD COLUMN "unlimited" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Penalty" ADD COLUMN "expiresAt" TIMESTAMP;
+ALTER TABLE "Penalty" ALTER COLUMN "amount" SET DEFAULT 0;
+```
+
+### Próximas mejoras sugeridas
+
+- Botón para remover/cancelar penalización activa
+- Mostrar histórico completo paginado
+- Indicador visual en perfil de usuario si está penalizado
+- Middleware que bloquee creación de nuevos préstamos si usuario tiene penalización activa
 ### Estructura del Proyecto
     
     next-quiosco-app/
